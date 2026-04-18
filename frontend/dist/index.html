@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuizBlitz — Live Quiz Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;--bg2:#eef0f7;--surface:#fff;--surface2:#f8f9fd;
+  --border:#e2e6f0;--border2:#cdd3e8;
+  --accent:#4f46e5;--accent-light:#ede9fe;--accent-dark:#3730a3;--accent2:#7c3aed;
+  --green:#059669;--green-light:#d1fae5;
+  --red:#dc2626;--red-light:#fee2e2;
+  --yellow:#d97706;--yellow-light:#fef3c7;
+  --blue:#0284c7;--blue-light:#e0f2fe;
+  --text:#1e1f2e;--text2:#4b5068;--text-muted:#8b91a8;
+  --radius:12px;--radius-lg:20px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+  --shadow-accent:0 8px 24px rgba(79,70,229,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Outfit',sans-serif;font-weight:700;}
+.page{display:none;min-height:100vh;}
+.page.active{display:flex;flex-direction:column;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);}
+.nav-brand{font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:var(--accent);cursor:pointer;display:flex;align-items:center;gap:8px;}
+.nav-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);display:inline-block;}
+.nav-actions{display:flex;gap:10px;align-items:center;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;font-size:14px;font-weight:500;color:var(--text2);}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 20px;border-radius:var(--radius);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .18s;text-decoration:none;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:white;box-shadow:0 2px 8px rgba(79,70,229,.2);}
+.btn-primary:hover{background:var(--accent-dark);box-shadow:var(--shadow-accent);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface);color:var(--text2);border:1.5px solid var(--border2);box-shadow:var(--shadow-sm);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+.btn-danger{background:var(--red-light);color:var(--red);border:1.5px solid #fca5a5;}
+.btn-danger:hover{background:#fecaca;}
+.btn-success{background:var(--green-light);color:var(--green);border:1.5px solid #6ee7b7;}
+.btn-success:hover{background:#a7f3d0;}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1.5px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2);}
+.btn-sm{padding:6px 14px;font-size:13px;border-radius:8px;}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:14px;}
+.btn-xl{padding:16px 36px;font-size:17px;border-radius:16px;font-weight:700;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+.btn-icon{background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);width:34px;height:34px;padding:0;border-radius:8px;}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);}
+
+/* FORMS */
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+.form-label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+input,textarea,select{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14.5px;outline:none;transition:border .15s,box-shadow .15s;width:100%;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1);background:white;}
+textarea{resize:vertical;min-height:80px;}
+select option{background:white;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:12px;font-weight:600;}
+.badge-draft{background:var(--yellow-light);color:var(--yellow);}
+.badge-published{background:var(--green-light);color:var(--green);}
+
+/* ====== LANDING ====== */
+#page-landing{background:var(--bg);}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 24px 48px;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-light);color:var(--accent);border-radius:50px;padding:7px 18px;font-size:13px;font-weight:700;margin-bottom:28px;}
+.hero h1{font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1.05;margin-bottom:20px;letter-spacing:-1.5px;}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero-sub{font-size:18px;color:var(--text2);max-width:520px;margin:0 auto 40px;line-height:1.65;}
+.join-bar{display:flex;gap:10px;max-width:440px;width:100%;margin:0 auto 20px;}
+.join-bar input{flex:1;font-size:20px;text-align:center;letter-spacing:8px;font-weight:700;font-family:'Outfit',sans-serif;text-transform:uppercase;}
+.hero-divider{display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:13px;max-width:440px;width:100%;margin:0 auto 20px;}
+.hero-divider::before,.hero-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:0 32px 72px;max-width:1080px;margin:0 auto;width:100%;}
+.feat{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;transition:box-shadow .2s,transform .2s;}
+.feat:hover{box-shadow:var(--shadow);transform:translateY(-3px);}
+.feat-icon{width:42px;height:42px;border-radius:12px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px;}
+.feat h3{font-size:15px;margin-bottom:5px;}
+.feat p{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* ====== AUTH ====== */
+#page-auth{align-items:center;justify-content:center;background:var(--bg);}
+.auth-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;width:100%;max-width:400px;box-shadow:var(--shadow);}
+.auth-card h2{font-size:26px;margin-bottom:6px;}
+.auth-card .sub{color:var(--text-muted);font-size:14px;margin-bottom:28px;}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px;}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text-muted);transition:all .15s;}
+.auth-tab.active{background:white;color:var(--accent);box-shadow:var(--shadow-sm);}
+
+/* ====== DASHBOARD ====== */
+#page-dashboard{background:var(--bg);}
+.dash-layout{display:flex;flex:1;min-height:0;}
+.sidebar{width:220px;background:white;border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;overflow-y:auto;}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text2);transition:all .15s;}
+.sidebar-item:hover{background:var(--bg2);color:var(--text);}
+.sidebar-item.active{background:var(--accent-light);color:var(--accent);font-weight:600;}
+.sidebar-item .si-icon{font-size:16px;width:22px;text-align:center;}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 4px;}
+.sidebar-section{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px 4px;}
+.main-content{flex:1;padding:28px 32px;overflow-y:auto;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.page-header h2{font-size:24px;}
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;}
+.quiz-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;box-shadow:var(--shadow-sm);}
+.quiz-card:hover{box-shadow:var(--shadow);transform:translateY(-3px);}
+.quiz-cover{height:88px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;}
+.quiz-cover-overlay{position:absolute;inset:0;background:rgba(0,0,0,.08);}
+.quiz-body{padding:14px 16px;}
+.quiz-title{font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.quiz-meta{font-size:12px;color:var(--text-muted);margin-bottom:10px;}
+.quiz-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.empty-state{text-align:center;padding:64px 24px;grid-column:1/-1;}
+.empty-icon{font-size:48px;margin-bottom:14px;}
+.empty-state h3{font-size:20px;margin-bottom:6px;}
+.empty-state p{font-size:14px;color:var(--text-muted);margin-bottom:18px;}
+
+/* Folders */
+.folder-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.folder-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:white;color:var(--text2);transition:all .15s;}
+.folder-chip:hover,.folder-chip.active{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+.folder-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* Sessions */
+.session-row{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s;box-shadow:var(--shadow-sm);}
+.session-row:hover{box-shadow:var(--shadow);}
+.session-icon{width:42px;height:42px;border-radius:12px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.session-info{flex:1;min-width:0;}
+.session-title{font-weight:600;font-size:14px;margin-bottom:2px;}
+.session-meta{font-size:12px;color:var(--text-muted);}
+.session-stats{display:flex;gap:14px;}
+.session-stat{text-align:center;}
+.session-stat-val{font-weight:700;font-size:15px;color:var(--accent);}
+.session-stat-label{font-size:11px;color:var(--text-muted);}
+
+/* ====== EDITOR ====== */
+#page-editor{background:var(--bg);}
+.editor-layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 64px);}
+.editor-sidebar{width:255px;background:white;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.editor-sidebar-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.editor-sidebar-hd span{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+.q-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;}
+.q-item{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.q-item:hover,.q-item.active{border-color:var(--accent);background:var(--accent-light);}
+.q-num{width:26px;height:26px;border-radius:7px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.q-item.active .q-num{background:var(--accent-dark);}
+.q-preview{font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.q-has-img{font-size:11px;color:var(--accent);flex-shrink:0;}
+.editor-main{flex:1;padding:24px 28px;overflow-y:auto;}
+.editor-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.editor-toolbar h3{font-size:20px;}
+.settings-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin-bottom:20px;}
+
+/* Options */
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+.opt-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border:2px solid var(--border);border-radius:12px;padding:14px 16px;transition:border-color .15s,background .15s;min-height:56px;}
+.opt-row:focus-within{border-color:var(--accent);background:white;}
+.opt-row.correct{border-color:var(--green);background:var(--green-light);}
+.opt-row input[type=text]{flex:1;background:transparent;border:none;padding:0;font-size:15px;box-shadow:none!important;line-height:1.5;}
+.opt-check{width:28px;height:28px;border-radius:8px;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:14px;font-weight:700;}
+.opt-check:hover{border-color:var(--green);background:var(--green-light);}
+.opt-check.checked{background:var(--green);border-color:var(--green);color:white;}
+
+/* Image upload */
+.img-upload-area{border:2px dashed var(--border2);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:16px;position:relative;overflow:hidden;}
+.img-upload-area:hover{border-color:var(--accent);background:var(--accent-light);}
+.img-upload-area.has-image{padding:0;border-style:solid;}
+.img-upload-area img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;display:block;}
+.img-remove-btn{position:absolute;top:8px;right:8px;background:var(--red);color:white;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-weight:600;}
+
+/* ====== HOST LOBBY ====== */
+#page-host-lobby{background:var(--bg);}
+.lobby-wrap{flex:1;display:grid;grid-template-columns:1fr 340px;gap:24px;padding:28px 32px;max-width:1100px;margin:0 auto;width:100%;}
+.lobby-title{font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.room-code{font-family:'Outfit',sans-serif;font-size:64px;font-weight:800;color:var(--accent);letter-spacing:10px;line-height:1;}
+.qr-wrap{background:white;border:2px solid var(--border);border-radius:16px;padding:14px;display:inline-block;margin:18px 0;box-shadow:var(--shadow-sm);}
+.qr-wrap img{width:180px;height:180px;display:block;}
+.join-url-pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent-light);border:1.5px solid #c4b5fd;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:18px;max-width:100%;overflow:hidden;}
+.join-url-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lobby-right{display:flex;flex-direction:column;}
+.lobby-right h3{font-size:18px;margin-bottom:12px;}
+.p-list{flex:1;display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;}
+.p-chip{display:flex;align-items:center;gap:10px;background:white;border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;animation:chipIn .25s ease;box-shadow:var(--shadow-sm);}
+@keyframes chipIn{from{transform:translateX(16px);opacity:0}to{transform:none;opacity:1}}
+.p-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;}
+.p-name{font-size:14px;font-weight:600;}
+.count-chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-light);color:var(--accent);border:1.5px solid #c4b5fd;border-radius:50px;padding:5px 14px;font-size:14px;font-weight:700;}
+
+/* ====== HOST GAME ====== */
+#page-host-game{background:var(--bg);}
+.host-game-wrap{flex:1;display:flex;flex-direction:column;padding:16px 24px;gap:14px;}
+.q-display{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 36px;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;box-shadow:var(--shadow-sm);overflow:hidden;}
+.q-display h2{font-size:clamp(20px,3.5vw,36px);line-height:1.35;max-width:800px;}
+.q-display-img{max-height:180px;max-width:100%;border-radius:12px;margin:12px 0;object-fit:contain;}
+.timer-circle{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;font-family:'Outfit',sans-serif;margin-bottom:12px;position:relative;}
+.timer-circle svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.tc-num{position:relative;z-index:1;}
+.opts-host-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:740px;margin-top:20px;}
+.opt-host{padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;border:2px solid transparent;transition:all .3s;cursor:default;}
+.opt-host-0{background:#fef2f2;border-color:#fca5a5;color:#991b1b;}
+.opt-host-1{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+.opt-host-2{background:#f0fdf4;border-color:#86efac;color:#166534;}
+.opt-host-3{background:#fefce8;border-color:#fde047;color:#854d0e;}
+.opt-host.revealed-correct{background:var(--green-light)!important;border-color:var(--green)!important;color:var(--green)!important;}
+.opt-host.revealed-wrong{opacity:.3;}
+.opt-bar-track{margin-top:5px;height:6px;background:rgba(0,0,0,.1);border-radius:3px;overflow:hidden;}
+.opt-bar-fill{height:100%;border-radius:3px;background:currentColor;opacity:.5;transition:width .6s ease;}
+.game-bottom-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.answer-ct{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text2);}
+.ct-num{font-size:20px;font-weight:800;color:var(--accent);}
+.mini-lb{display:flex;gap:7px;flex-wrap:wrap;}
+.mini-lb-card{background:white;border:1.5px solid var(--border);border-radius:10px;padding:7px 12px;text-align:center;box-shadow:var(--shadow-sm);}
+.mini-lb-rank{font-size:11px;color:var(--text-muted);font-weight:600;}
+.mini-lb-name{font-size:12px;font-weight:700;}
+.mini-lb-score{font-size:12px;font-weight:700;color:var(--accent);}
+
+/* Countdown overlay */
+.countdown-overlay{position:fixed;inset:0;background:var(--accent);z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;pointer-events:none;}
+.countdown-num{font-family:'Outfit',sans-serif;font-size:200px;font-weight:800;line-height:1;animation:cdPop .9s ease;}
+@keyframes cdPop{0%{transform:scale(.4);opacity:0}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.countdown-label{font-size:24px;font-weight:600;margin-top:16px;opacity:.8;}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto;}
+.overlay h2{font-size:32px;color:var(--text);margin-bottom:24px;}
+.lb-list{width:100%;max-width:520px;display:flex;flex-direction:column;gap:9px;margin-bottom:24px;}
+.lb-row{display:flex;align-items:center;gap:14px;background:white;border:1.5px solid var(--border);border-radius:14px;padding:13px 18px;animation:chipIn .3s ease both;box-shadow:var(--shadow-sm);}
+.lb-row:nth-child(1){border-color:#fbbf24;background:#fffbeb;}
+.lb-row:nth-child(2){border-color:#9ca3af;background:#f9fafb;}
+.lb-row:nth-child(3){border-color:#d97706;background:#fffbeb;}
+.lb-rank{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;width:32px;}
+.lb-name{flex:1;font-size:15px;font-weight:600;}
+.lb-score{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:var(--accent);}
+
+/* Podium */
+.podium-wrap{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin:20px 0 28px;}
+.podium-col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.podium-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;animation:podiumPop .6s ease both;}
+.podium-col:nth-child(1) .podium-avatar{background:linear-gradient(135deg,#9ca3af,#6b7280);animation-delay:.1s;}
+.podium-col:nth-child(2) .podium-avatar{background:linear-gradient(135deg,#fbbf24,#d97706);animation-delay:0s;}
+.podium-col:nth-child(3) .podium-avatar{background:linear-gradient(135deg,#cd7f32,#a05a2c);animation-delay:.2s;}
+@keyframes podiumPop{0%{transform:scale(0) translateY(40px);opacity:0}70%{transform:scale(1.15) translateY(-5px)}100%{transform:scale(1);opacity:1}}
+.podium-name{font-size:13px;font-weight:700;text-align:center;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.podium-score{font-size:12px;color:var(--accent);font-weight:600;}
+.podium-bar{border-radius:8px 8px 0 0;width:72px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.podium-col:nth-child(1) .podium-bar{height:80px;background:linear-gradient(135deg,#e2e8f0,#cbd5e1);}
+.podium-col:nth-child(2) .podium-bar{height:120px;background:linear-gradient(135deg,#fef3c7,#fde68a);}
+.podium-col:nth-child(3) .podium-bar{height:60px;background:linear-gradient(135deg,#fef3c7,#d4a574);}
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall linear both;pointer-events:none;z-index:400;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ====== JOIN ====== */
+#page-join{background:var(--bg);align-items:center;justify-content:center;}
+.join-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;width:100%;max-width:440px;text-align:center;box-shadow:var(--shadow);}
+.join-card .brand-big{font-size:48px;margin-bottom:12px;}
+.join-card h2{font-size:26px;margin-bottom:6px;}
+.join-quiz-name{font-size:16px;color:var(--accent);font-weight:600;margin-bottom:24px;}
+.dot-pulse{display:flex;gap:8px;justify-content:center;}
+.dot-pulse span{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:dp 1.2s ease-in-out infinite;}
+.dot-pulse span:nth-child(2){animation-delay:.2s;}
+.dot-pulse span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ====== PARTICIPANT GAME ====== */
+#page-participant-game{background:var(--bg);}
+.p-nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:54px;background:white;border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.p-nav-brand{font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:var(--accent);}
+.p-score-chip{background:var(--accent);color:white;border-radius:50px;padding:5px 16px;font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;}
+.p-timer-bar{height:5px;background:var(--bg2);}
+.p-timer-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear;border-radius:0 3px 3px 0;}
+.p-game-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:18px;}
+.p-q-header{text-align:center;width:100%;max-width:660px;}
+.p-q-counter{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;}
+.p-q-text{font-size:clamp(17px,3.5vw,28px);font-weight:700;line-height:1.35;font-family:'Outfit',sans-serif;}
+.p-q-img{max-width:100%;max-height:180px;border-radius:12px;margin-top:10px;object-fit:contain;}
+.p-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px;}
+.p-opt{padding:18px 14px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;border:2.5px solid transparent;transition:all .18s;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:var(--shadow-sm);}
+.p-opt:hover:not(:disabled){transform:scale(1.03);box-shadow:var(--shadow);}
+.p-opt:disabled{cursor:default;}
+.p-opt-0{background:#fff1f2;border-color:#fca5a5;color:#991b1b;}
+.p-opt-1{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+.p-opt-2{background:#f0fdf4;border-color:#86efac;color:#166534;}
+.p-opt-3{background:#fefce8;border-color:#fde047;color:#854d0e;}
+.p-opt.ans-correct{background:var(--green-light)!important;border-color:var(--green)!important;color:var(--green)!important;}
+.p-opt.ans-wrong{background:var(--red-light)!important;border-color:var(--red)!important;color:var(--red)!important;opacity:.7;}
+.p-opt.ans-show-correct{background:var(--green-light)!important;border-color:var(--green)!important;color:var(--green)!important;}
+.p-answered-card{background:white;border:1.5px solid var(--border);border-radius:20px;padding:28px;text-align:center;width:100%;max-width:340px;box-shadow:var(--shadow);}
+.score-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Outfit',sans-serif;font-size:56px;font-weight:800;color:var(--green);pointer-events:none;z-index:300;animation:scorePop 1.4s forwards;}
+@keyframes scorePop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}65%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(.85);opacity:0}}
+
+/* ====== ANALYTICS ====== */
+#page-analytics{background:var(--bg);}
+.analytics-wrap{flex:1;padding:28px 32px;max-width:980px;margin:0 auto;width:100%;}
+.analytics-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
+.analytics-hd h2{font-size:24px;}
+.analytics-hd .sub{font-size:13px;color:var(--text-muted);margin-top:4px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px;}
+.stat-box{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:'Outfit',sans-serif;font-size:30px;font-weight:800;color:var(--accent);}
+.stat-lbl{font-size:12px;color:var(--text-muted);font-weight:600;margin-top:2px;}
+.section-title{font-size:17px;font-weight:700;margin-bottom:12px;}
+.lb-detail{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:24px;}
+.lb-table{width:100%;border-collapse:collapse;}
+.lb-table th{background:var(--bg2);padding:9px 14px;text-align:left;font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
+.lb-table td{padding:11px 14px;border-bottom:1px solid var(--bg2);font-size:13.5px;color:var(--text2);}
+.lb-table td:first-child{font-weight:700;color:var(--text);}
+.lb-table tr:last-child td{border-bottom:none;}
+.lb-table tr:nth-child(1) td{background:#fffbeb;}
+.lb-table tr:nth-child(2) td{background:#f9fafb;}
+.lb-table tr:nth-child(3) td{background:#fffbeb;}
+.q-stat-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
+.q-stat-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+.q-stat-text{font-size:14px;font-weight:600;flex:1;}
+.acc-badge{padding:3px 11px;border-radius:50px;font-size:12px;font-weight:700;}
+.acc-high{background:var(--green-light);color:var(--green);}
+.acc-med{background:var(--yellow-light);color:var(--yellow);}
+.acc-low{background:var(--red-light);color:var(--red);}
+.opt-bars{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.opt-bar-row{display:flex;align-items:center;gap:9px;font-size:12.5px;}
+.opt-bar-label{width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);flex-shrink:0;}
+.opt-bar-track{flex:1;height:20px;background:var(--bg2);border-radius:6px;overflow:hidden;}
+.opt-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:7px;font-size:11px;font-weight:700;color:white;transition:width .7s ease;}
+.opt-bar-correct .opt-bar-fill{background:var(--green);}
+.opt-bar-wrong .opt-bar-fill{background:#cbd5e1;}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(30,31,46,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:24px;}
+.modal{background:white;border-radius:var(--radius-lg);padding:28px;width:100%;max-width:420px;box-shadow:var(--shadow-lg);}
+.modal h3{font-size:20px;margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:white;border:1.5px solid var(--border);border-radius:12px;padding:12px 18px;font-size:14px;box-shadow:var(--shadow);animation:toastIn .25s ease;display:flex;align-items:center;gap:10px;min-width:220px;}
+@keyframes toastIn{from{transform:translateX(80px);opacity:0}to{transform:none;opacity:1}}
+.toast-success{border-color:#6ee7b7;background:#f0fdf4;}
+.toast-error{border-color:#fca5a5;background:#fff1f2;}
+.toast-info{border-color:#93c5fd;background:#eff6ff;}
+
+/* UTILS */
+.hidden{display:none!important;}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.pulse{animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.text-muted{color:var(--text-muted);}
+
+@media(max-width:768px){
+  .lobby-wrap,.settings-row{grid-template-columns:1fr;}
+  .options-grid,.opts-host-grid,.p-opts{grid-template-columns:1fr 1fr;}
+  .dash-layout{flex-direction:column;}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--border);padding:10px;}
+  .editor-layout{flex-direction:column;height:auto;}
+  .editor-sidebar{width:100%;height:160px;}
+  .main-content{padding:16px;}
+  nav{padding:0 16px;}
+  .session-stats{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Modal -->
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<!-- Countdown overlay -->
+<div id="countdown-overlay" class="countdown-overlay hidden">
+  <div class="countdown-num" id="countdown-num">3</div>
+  <div class="countdown-label">Get Ready!</div>
+</div>
+
+<!-- ===== LANDING ===== -->
+<div id="page-landing" class="page">
+  <nav>
+    <div class="nav-brand" onclick="navigate('landing')">QuizBlitz <span class="dot"></span></div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('auth')">Sign In</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('auth')">Get Started →</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-eyebrow">Free · Unlimited · Local</div>
+    <h1>Live Quizzes for<br><em>Every Classroom</em></h1>
+    <p class="hero-sub">Host unlimited live quizzes with real-time leaderboards, speed scoring, and deep analytics. No limits, no cost, fully local.</p>
+    <div class="join-bar">
+      <input type="text" id="landing-code" placeholder="ROOM CODE" maxlength="6" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter')joinByCode()"/>
+      <button class="btn btn-primary" onclick="joinByCode()">Join →</button>
+    </div>
+    <div class="hero-divider">or</div>
+    <button class="btn btn-xl btn-primary" onclick="navigate('auth')">Start Hosting Free</button>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-icon">🎯</div><h3>Live Leaderboards</h3><p>Real-time scoring keeps every student engaged.</p></div>
+    <div class="feat"><div class="feat-icon">📱</div><h3>QR Code Join</h3><p>Scan or enter code — works on any device.</p></div>
+    <div class="feat"><div class="feat-icon">🖼️</div><h3>Image Questions</h3><p>Add images to any question for richer quizzes.</p></div>
+    <div class="feat"><div class="feat-icon">🔀</div><h3>Randomize Order</h3><p>Shuffle question order to prevent cheating.</p></div>
+    <div class="feat"><div class="feat-icon">📊</div><h3>Deep Analytics</h3><p>Per-student stats, accuracy, downloadable Excel.</p></div>
+    <div class="feat"><div class="feat-icon">📁</div><h3>Folders</h3><p>Organise quizzes by subject or class group.</p></div>
+  </div>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div id="page-auth" class="page">
+  <nav>
+    <div class="nav-brand" onclick="navigate('landing')">QuizBlitz</div>
+    <div class="nav-actions"><button class="btn btn-ghost btn-sm" onclick="navigate('landing')">← Back</button></div>
+  </nav>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="sub">Host accounts only — students just enter a room code.</p>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+        <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</div>
+      </div>
+      <div id="auth-login-form">
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="login-email" placeholder="teacher@school.edu"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="doLogin()">Sign In →</button>
+      </div>
+      <div id="auth-register-form" class="hidden">
+        <div class="form-group"><label class="form-label">Your Name</label><input type="text" id="reg-name" placeholder="Mr. Johnson"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="reg-email" placeholder="teacher@school.edu"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" id="reg-pass" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter')doRegister()"/></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="page-dashboard" class="page">
+  <nav>
+    <div class="nav-brand" onclick="navigate('dashboard')">QuizBlitz</div>
+    <div class="nav-actions">
+      <div class="user-chip"><div class="avatar" id="user-av">?</div><span id="user-name-nav">...</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">Library</div>
+      <div class="sidebar-item active" id="si-quizzes" onclick="showSection('quizzes')"><span class="si-icon">📋</span> All Quizzes</div>
+      <div class="sidebar-item" id="si-sessions" onclick="showSection('sessions')"><span class="si-icon">🕐</span> Past Sessions</div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">Folders</div>
+      <div id="sidebar-folders"></div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-item" onclick="navigate('editor',{mode:'new'})"><span class="si-icon">✏️</span> New Quiz</div>
+      <div class="sidebar-item" onclick="showNewFolderModal()"><span class="si-icon">📁</span> New Folder</div>
+    </div>
+    <div class="main-content">
+      <div id="sec-quizzes">
+        <div class="page-header">
+          <h2>My Quizzes</h2>
+          <button class="btn btn-primary btn-sm" onclick="navigate('editor',{mode:'new'})">+ New Quiz</button>
+        </div>
+        <div class="folder-bar" id="folder-bar"></div>
+        <div class="quiz-grid" id="quiz-grid"><div class="spinner" style="margin-top:40px"></div></div>
+      </div>
+      <div id="sec-sessions" class="hidden">
+        <div class="page-header"><h2>Past Sessions</h2></div>
+        <div id="sessions-list"><div class="spinner" style="margin-top:40px"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDITOR ===== -->
+<div id="page-editor" class="page">
+  <nav>
+    <div class="nav-brand" onclick="navigate('dashboard')">⚡ QuizBlitz</div>
+    <div class="nav-actions" style="gap:8px">
+      <span id="save-status" style="font-size:13px;color:var(--text-muted)"></span>
+      <button class="btn btn-secondary btn-sm" onclick="saveQuiz(true)">💾 Draft</button>
+      <button class="btn btn-primary btn-sm" onclick="saveQuiz(false)">✅ Publish</button>
+      <button class="btn btn-icon" onclick="navigate('dashboard')" title="Close">✕</button>
+    </div>
+  </nav>
+  <div class="editor-layout">
+    <div class="editor-sidebar">
+      <div class="editor-sidebar-hd">
+        <span>Questions</span>
+        <button class="btn btn-primary btn-sm" onclick="addQuestion()">+ Add</button>
+      </div>
+      <div class="q-list" id="q-list"></div>
+    </div>
+    <div class="editor-main">
+      <!-- Quiz settings panel -->
+      <div id="editor-meta">
+        <h3 style="margin-bottom:18px">Quiz Settings</h3>
+        <div class="form-group"><label class="form-label">Title</label><input type="text" id="quiz-title" placeholder="My Awesome Quiz"/></div>
+        <div class="form-group"><label class="form-label">Description (optional)</label><textarea id="quiz-desc" rows="2" placeholder="What's this quiz about?"></textarea></div>
+        <div class="settings-row">
+          <div class="form-group" style="margin:0"><label class="form-label">Folder</label><select id="quiz-folder"><option value="">— No Folder —</option></select></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Cover Color</label><input type="color" id="quiz-color" value="#4f46e5" style="height:44px;cursor:pointer"/></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Default Time Limit</label>
+            <select id="quiz-time"><option value="">No Limit</option><option value="10">10 sec</option><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Leaderboard</label>
+            <select id="quiz-lb"><option value="true">After each question</option><option value="false">End only</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Randomize Questions</label>
+            <select id="quiz-rand"><option value="false">No — fixed order</option><option value="true">Yes — shuffle each game</option></select>
+          </div>
+
+        </div>
+        <hr/>
+        <p style="font-size:13.5px;color:var(--text-muted)">👈 Add questions using the sidebar, then click each one to edit.</p>
+      </div>
+      <!-- Question editor panel -->
+      <div id="editor-q-panel" class="hidden">
+        <div class="editor-toolbar">
+          <h3 id="editor-q-label">Question 1</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="showQuizSettings()">⚙ Quiz Settings</button>
+            <button class="btn btn-secondary btn-sm" onclick="duplicateCurrentQ()" title="Duplicate this question">⧉ Duplicate</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCurrentQ()">🗑 Delete</button>
+          </div>
+        </div>
+        <!-- Image upload -->
+        <label class="form-label" style="display:block;margin-bottom:6px">Question Image (optional)</label>
+        <div class="img-upload-area" id="img-drop-area" onclick="document.getElementById('img-file-input').click()" ondragover="event.preventDefault()" ondrop="handleImgDrop(event)">
+          <input type="file" id="img-file-input" accept="image/*" style="display:none" onchange="handleImgFile(this.files[0])"/>
+          <div id="img-placeholder" style="color:var(--text-muted);font-size:14px">📷 Click or drag an image here</div>
+          <img id="img-preview" src="" alt="" style="display:none"/>
+          <button class="img-remove-btn" id="img-remove-btn" style="display:none" onclick="removeImg(event)">✕ Remove</button>
+        </div>
+        <!-- Question text -->
+        <div class="form-group">
+          <label class="form-label">Question Text</label>
+          <textarea id="q-text" rows="5" placeholder="Type your question here…" style="min-height:110px;font-size:16px;padding:14px;line-height:1.6"></textarea>
+        </div>
+        <div class="settings-row">
+          <div class="form-group" style="margin:0"><label class="form-label">Type</label>
+            <select id="q-type" onchange="renderOpts()"><option value="multiple_choice">Multiple Choice</option><option value="true_false">True / False</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Time Override</label>
+            <select id="q-time"><option value="">Quiz default</option><option value="10">10 sec</option><option value="20">20 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Points</label>
+            <select id="q-points"><option value="500">500</option><option value="1000" selected>1000</option><option value="2000">2000</option></select>
+          </div>
+        </div>
+        <label class="form-label" style="display:block;margin-bottom:8px">Answer Options <span style="text-transform:none;font-size:12px;color:var(--green);font-weight:500">— click ✓ to mark correct</span></label>
+        <div class="options-grid" id="opts-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOST LOBBY ===== -->
+<div id="page-host-lobby" class="page">
+  <nav>
+    <div class="nav-brand">QuizBlitz</div>
+    <div class="nav-actions"><button class="btn btn-ghost btn-sm" onclick="navigate('dashboard')">✕ Cancel</button></div>
+  </nav>
+  <div class="lobby-wrap">
+    <div class="lobby-left">
+      <div class="lobby-title">Room Code</div>
+      <div class="room-code" id="lobby-code">------</div>
+      <div class="join-url-pill"><span id="lobby-url-text">loading…</span></div>
+      <div class="qr-wrap"><img id="qr-img" src="" alt="QR Code" style="width:180px;height:180px"/></div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="count-chip">👥 <span id="lobby-count">0</span> joined</div>
+        <button class="btn btn-success btn-lg" id="start-btn" onclick="startGame()" disabled>▶ Start Quiz</button>
+      </div>
+    </div>
+    <div class="lobby-right">
+      <h3>Participants <span class="count-chip" style="font-size:13px;padding:3px 10px" id="lobby-count-badge">0</span></h3>
+      <div class="p-list" id="lobby-p-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOST GAME ===== -->
+<div id="page-host-game" class="page">
+  <nav>
+    <div class="nav-brand">QuizBlitz</div>
+    <div class="nav-actions" style="gap:8px">
+      <span id="host-progress" style="font-size:13px;font-weight:600;color:var(--text-muted)"></span>
+      <button class="btn btn-ghost btn-sm hidden" id="end-timer-btn" onclick="endTimerEarly()">⏩ End Timer</button>
+      <button class="btn btn-ghost btn-sm hidden" id="skip-btn" onclick="skipQuestion()">⏭ Skip</button>
+      <button class="btn btn-danger btn-sm" onclick="endQuizEarly()" title="End quiz and go to results">⏹ End Quiz</button>
+      <button class="btn btn-primary" id="next-btn" onclick="hostNextQ()">Next Question →</button>
+    </div>
+  </nav>
+  <div class="host-game-wrap">
+    <div class="q-display" id="q-display">
+      <div class="pulse" style="text-align:center">
+        <div style="font-size:52px">🎮</div>
+        <h2 style="margin-top:14px;font-size:24px">Game started!</h2>
+        <p style="color:var(--text-muted);margin-top:8px">Click "Next Question" to begin</p>
+      </div>
+    </div>
+    <div class="game-bottom-bar">
+      <div class="answer-ct"><span class="ct-num" id="ans-count">0</span><span id="ans-total-txt">/ ? answered</span></div>
+      <div class="mini-lb" id="mini-lb"></div>
+    </div>
+  </div>
+  <!-- Leaderboard overlay -->
+  <div id="lb-overlay" class="overlay hidden">
+    <h2>🏆 Leaderboard</h2>
+    <div class="lb-list" id="overlay-lb"></div>
+    <button class="btn btn-primary btn-lg" onclick="hostNextQ()">Next Question →</button>
+  </div>
+  <!-- Game over / Podium overlay -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <h2>🎉 Quiz Complete!</h2>
+    <div class="podium-wrap" id="podium-wrap"></div>
+    <div class="lb-list" id="gameover-lb" style="max-height:280px;overflow-y:auto"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-primary btn-lg" onclick="viewAnalytics()">View Analytics</button>
+      <button class="btn btn-secondary btn-lg" onclick="navigate('dashboard')">Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOIN ===== -->
+<div id="page-join" class="page">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="join-card">
+      <div class="brand-big">QuizBlitz</div>
+      <h2>Join Quiz</h2>
+      <div class="join-quiz-name" id="join-quiz-name">Checking room…</div>
+      <div id="join-form">
+        <div class="form-group" style="text-align:left"><label class="form-label">Your Nickname</label>
+          <input type="text" id="join-nick" placeholder="CoolStudent42" maxlength="20" onkeydown="if(event.key==='Enter')doJoin()"/>
+        </div>
+        <button class="btn btn-primary btn-lg" style="width:100%" onclick="doJoin()">Join Game</button>
+      </div>
+      <div id="join-waiting" class="hidden" style="padding:20px 0">
+        <div class="dot-pulse" style="margin-bottom:14px"><span></span><span></span><span></span></div>
+        <p style="font-weight:600;font-size:15px">You're in! Waiting for host…</p>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:4px">Playing as <strong id="w-nick" style="color:var(--accent)"></strong></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PARTICIPANT GAME ===== -->
+<div id="page-participant-game" class="page">
+  <div class="p-nav">
+    <div class="p-nav-brand">QuizBlitz</div>
+    <div class="p-score-chip" id="p-score-chip">0 pts</div>
+  </div>
+  <div class="p-timer-bar"><div class="p-timer-fill" id="p-timer-fill" style="width:100%"></div></div>
+  <div class="p-game-body">
+    <div id="p-waiting" class="hidden" style="text-align:center;padding:40px 0">
+      <div class="dot-pulse" style="justify-content:center"><span></span><span></span><span></span></div>
+      <p style="margin-top:14px;font-size:15px;color:var(--text2);font-weight:600">Next question coming up…</p>
+    </div>
+    <div id="p-question" class="hidden" style="width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div class="p-q-header">
+        <div class="p-q-counter" id="p-q-counter">Question 1 of ?</div>
+        <div class="p-q-text" id="p-q-text"></div>
+        <img id="p-q-img" class="p-q-img hidden" src="" alt=""/>
+      </div>
+      <div class="p-opts" id="p-opts"></div>
+    </div>
+    <div id="p-answered" class="hidden">
+      <div class="p-answered-card">
+        <div style="font-size:48px;margin-bottom:10px" id="p-ans-icon">⏳</div>
+        <div style="font-size:20px;font-weight:700;margin-bottom:4px" id="p-ans-msg">Answer submitted!</div>
+        <div style="font-size:30px;font-weight:800;color:var(--accent);font-family:'Outfit',sans-serif" id="p-pts-earned">+0</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px">Total Score</div>
+        <div style="font-size:26px;font-weight:800;font-family:'Outfit',sans-serif" id="p-total-score">0</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:10px" class="pulse">Waiting for other players…</p>
+      </div>
+    </div>
+    <div id="p-gameover" class="hidden">
+      <div class="p-gameover-card">
+        <div style="font-size:48px">🎉</div>
+        <h2 style="margin-top:10px">Game Over!</h2>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:4px">Thanks for playing!</p>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:7px" id="p-final-lb"></div>
+        <button class="btn btn-primary btn-lg" style="margin-top:18px;width:100%" onclick="navigate('landing')">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANALYTICS ===== -->
+<div id="page-analytics" class="page">
+  <nav>
+    <div class="nav-brand" onclick="navigate('dashboard')">QuizBlitz</div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary btn-sm" id="rehost-btn" onclick="rehostQuiz()" style="display:none">🔁 Re-host</button>
+      <button class="btn btn-secondary btn-sm" onclick="navigate('dashboard')">← Back</button>
+    </div>
+  </nav>
+  <div class="analytics-wrap">
+    <div class="analytics-hd">
+      <div><h2 id="a-title">Analytics</h2><div class="sub" id="a-sub"></div></div>
+      <button class="btn btn-primary" onclick="downloadAnalytics()">⬇ Export Excel</button>
+    </div>
+    <div class="stat-row" id="a-stat-row"></div>
+    <div class="section-title">🏆 Leaderboard</div>
+    <div class="lb-detail" id="a-lb"></div>
+    <div class="section-title" style="margin-top:20px">📋 Question Breakdown</div>
+    <div id="a-questions"></div>
+  </div>
+</div>
+
+<script>
+// ======== STATE ========
+const API='';
+let S={
+  token:localStorage.getItem('qb_token'),
+  user:JSON.parse(localStorage.getItem('qb_user')||'null'),
+  quiz:null,questions:[],curQIdx:-1,curOpts:[],curImgUrl:null,
+  folders:[],activeFolderId:null,
+  session:null,hostRoomCode:null,hostQuizId:null,hostPinReveal:false,
+  pId:null,pScore:0,pTimerInt:null,pQStartTime:null,pSelected:null,
+  ws:null,analyticsRoom:null,analyticsQuizId:null,
+  hostCurQuestion:null,hostTimerInt:null,
+};
+
+// ======== ROUTER ========
+function navigate(page,params={}){
+  // Close old WebSocket and reset game overlays whenever leaving a game page
+  const gamePages=['host-lobby','host-game','participant-game'];
+  const currentPage=document.querySelector('.page.active');
+  const currentId=currentPage?.id?.replace('page-','');
+  if(currentId && gamePages.includes(currentId) && !gamePages.includes(page)){
+    // Leaving a game — clean up
+    if(S.ws){try{S.ws.close();}catch(e){}S.ws=null;}
+    clearInterval(S.hostTimerInt); clearInterval(pTimerInt);
+  }
+  // Always hide overlays when navigating
+  ['lb-overlay','gameover-overlay','countdown-overlay'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.add('hidden');
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  window._params=params;
+  if(page==='dashboard') loadDashboard();
+  if(page==='editor') initEditor(params);
+  if(page==='analytics'&&params.room_code) loadAnalytics(params.room_code);
+}
+
+function checkUrlRoute(){
+  const m=window.location.pathname.match(/^\/join\/([A-Z0-9]+)$/i);
+  if(m){initJoin(m[1].toUpperCase());navigate('join');}
+  else if(S.token&&S.user) navigate('dashboard');
+  else navigate('landing');
+}
+
+// ======== TOAST ========
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  const ic={success:'✅',error:'❌',info:'ℹ️'};
+  t.innerHTML=`<span>${ic[type]||'ℹ️'}</span><span>${esc(msg)}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ======== MODAL ========
+function showModal(html){
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+});
+
+// ======== API ========
+async function api(method,path,body){
+  const o={method,headers:{'Content-Type':'application/json'}};
+  if(S.token) o.headers['Authorization']='Bearer '+S.token;
+  if(body) o.body=JSON.stringify(body);
+  const r=await fetch(API+path,o);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.detail||'Request failed');
+  return d;
+}
+
+// ======== AUTH ========
+function switchTab(tab){
+  ['login','register'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('auth-'+t+'-form').classList.toggle('hidden',t!==tab);
+  });
+}
+async function doLogin(){
+  try{const d=await api('POST','/api/auth/login',{email:document.getElementById('login-email').value,password:document.getElementById('login-pass').value});setAuth(d);navigate('dashboard');toast('Welcome back, '+d.user.name+'!','success');}
+  catch(e){toast(e.message,'error');}
+}
+async function doRegister(){
+  try{const d=await api('POST','/api/auth/register',{name:document.getElementById('reg-name').value,email:document.getElementById('reg-email').value,password:document.getElementById('reg-pass').value});setAuth(d);navigate('dashboard');toast('Account created!','success');}
+  catch(e){toast(e.message,'error');}
+}
+function setAuth(d){
+  S.token=d.access_token;S.user=d.user;
+  localStorage.setItem('qb_token',d.access_token);localStorage.setItem('qb_user',JSON.stringify(d.user));
+  document.getElementById('user-name-nav').textContent=d.user.name;
+  document.getElementById('user-av').textContent=d.user.name[0].toUpperCase();
+}
+function doLogout(){S.token=null;S.user=null;localStorage.removeItem('qb_token');localStorage.removeItem('qb_user');navigate('landing');}
+
+// ======== DASHBOARD ========
+function showSection(sec){
+  ['quizzes','sessions'].forEach(s=>{document.getElementById('sec-'+s).classList.toggle('hidden',s!==sec);document.getElementById('si-'+s).classList.toggle('active',s===sec);});
+  if(sec==='sessions') loadSessions();
+}
+
+async function loadDashboard(){
+  if(!S.token){navigate('landing');return;}
+  if(S.user){document.getElementById('user-name-nav').textContent=S.user.name;document.getElementById('user-av').textContent=S.user.name[0].toUpperCase();}
+  showSection('quizzes');
+  await loadFolders();
+  loadQuizzes();
+}
+
+async function loadFolders(){
+  try{
+    S.folders=await api('GET','/api/quizzes/folders');
+    renderSidebarFolders();
+    renderFolderBar();
+    renderFolderDropdown();
+  }catch(e){}
+}
+
+function renderSidebarFolders(){
+  const el=document.getElementById('sidebar-folders');
+  el.innerHTML=S.folders.map(f=>`
+    <div class="sidebar-item" onclick="filterByFolder(${f.id})" id="sf-${f.id}" style="padding-right:6px">
+      <span style="width:10px;height:10px;border-radius:50%;background:${f.color};display:inline-block;flex-shrink:0"></span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
+      <span style="font-size:11px;color:var(--text-muted);margin-right:2px">${f.quiz_count}</span>
+      <span onclick="event.stopPropagation();showDeleteFolderModal(${f.id},'${esc(f.name)}')" title="Delete folder" style="font-size:13px;cursor:pointer;opacity:0.5;padding:2px 4px;border-radius:4px;line-height:1" onmouseover="this.style.opacity=1;this.style.background='#fee2e2'" onmouseout="this.style.opacity=0.5;this.style.background='transparent'">🗑</span>
+    </div>`).join('');
+}
+
+function renderFolderBar(){
+  const bar=document.getElementById('folder-bar');
+  bar.innerHTML=`<div class="folder-chip ${S.activeFolderId===null?'active':''}" onclick="filterByFolder(null)">All Quizzes</div>`
+    +S.folders.map(f=>`<div class="folder-chip ${S.activeFolderId===f.id?'active':''}" onclick="filterByFolder(${f.id})"><div class="folder-dot" style="background:${f.color}"></div>${esc(f.name)}</div>`).join('')
+    +(S.folders.length?`<button class="btn btn-ghost btn-sm" onclick="showNewFolderModal()" style="height:32px;padding:0 10px">+ Folder</button>`:'');
+}
+
+function renderFolderDropdown(){
+  const sel=document.getElementById('quiz-folder');
+  if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML=`<option value="">— No Folder —</option>`+S.folders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  sel.value=cur;
+}
+
+function filterByFolder(id){
+  S.activeFolderId=id;
+  renderFolderBar();
+  renderSidebarFolders();
+  S.folders.forEach(f=>document.getElementById('sf-'+f.id)?.classList.toggle('active',f.id===id));
+  document.getElementById('si-quizzes').classList.add('active');
+  document.getElementById('si-sessions').classList.remove('active');
+  document.getElementById('sec-quizzes').classList.remove('hidden');
+  document.getElementById('sec-sessions').classList.add('hidden');
+  loadQuizzes();
+}
+
+async function loadQuizzes(){
+  const url=S.activeFolderId!=null?`/api/quizzes/?folder_id=${S.activeFolderId}`:'/api/quizzes/';
+  try{const quizzes=await api('GET',url);renderQuizGrid(quizzes);}
+  catch(e){toast('Failed to load quizzes','error');}
+}
+
+function renderQuizGrid(quizzes){
+  const g=document.getElementById('quiz-grid');
+  if(!quizzes.length){
+    g.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><h3>No quizzes here</h3><p>Create a new quiz to get started.</p><button class="btn btn-primary" style="margin-top:14px" onclick="navigate('editor',{mode:'new'})">+ New Quiz</button></div>`;
+    return;
+  }
+  g.innerHTML=quizzes.map(q=>{
+    const actionBtn=q.is_draft
+      ?`<button class="btn btn-success btn-sm" onclick="quickPublish(${q.id},event)">✅ Publish</button>`
+      :`<button class="btn btn-primary btn-sm" onclick="hostQuiz(${q.id})">▶ Host</button>`;
+    return `<div class="quiz-card" onclick="navigate('editor',{mode:'edit',quizId:${q.id}})">
+      <div class="quiz-cover" style="background:${q.cover_color}22">
+        <div class="quiz-cover-overlay"></div>
+        <span style="font-size:34px;position:relative">📋</span>
+      </div>
+      <div class="quiz-body">
+        <div class="quiz-title">${esc(q.title)}</div>
+        <div style="margin:4px 0 8px">${q.is_draft?'<span class="badge badge-draft">Draft</span>':'<span class="badge badge-published">Published</span>'}${q.folder_name?`<span class="badge" style="background:var(--blue-light);color:var(--blue);margin-left:4px">📁 ${esc(q.folder_name)}</span>`:''}</div>
+        <div class="quiz-meta">${q.question_count} questions · ${fmtDate(q.updated_at)}</div>
+        <div class="quiz-actions" onclick="event.stopPropagation()">
+          ${actionBtn}
+          <button class="btn btn-secondary btn-sm" onclick="navigate('editor',{mode:'edit',quizId:${q.id}})">✏ Edit</button>
+          <button class="btn btn-secondary btn-sm" onclick="duplicateQuiz(${q.id},event)" title="Duplicate">⧉</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuiz(${q.id},event)">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function quickPublish(id,e){
+  e.stopPropagation();
+  try{const q=await api('GET',`/api/quizzes/${id}`);if(!q.questions?.length){toast('Add questions before publishing','error');return;}await api('PUT',`/api/quizzes/${id}`,{...q,is_draft:false});toast('Published!','success');loadQuizzes();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function duplicateQuiz(id,e){
+  e.stopPropagation();
+  try{await api('POST',`/api/quizzes/${id}/duplicate`);toast('Quiz duplicated!','success');loadQuizzes();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function deleteQuiz(id,e){
+  e.stopPropagation();
+  if(!confirm('Delete this quiz?')) return;
+  try{await api('DELETE',`/api/quizzes/${id}`);toast('Deleted','success');loadQuizzes();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function hostQuiz(quizId){
+  // Close any existing WebSocket from a previous session
+  if(S.ws){try{S.ws.close();}catch(e){}S.ws=null;}
+  // Reset all host state completely
+  clearInterval(S.hostTimerInt); clearInterval(pTimerInt);
+  S.hostRoomCode=null; S.session=null; S.hostQuizId=null;
+  S.hostPinReveal=false; S.hostCurQuestion=null; S.hostAnswerCount=0; S.hostTotalParticipants=0;
+  // Hide all overlays
+  ['lb-overlay','gameover-overlay','countdown-overlay'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.classList.add('hidden');
+  });
+  try{
+    const d=await api('POST',`/api/sessions/create/${quizId}`);
+    S.hostRoomCode=d.room_code; S.session=d; S.hostQuizId=quizId;
+    navigate('host-lobby');
+    initHostLobby(d.room_code);
+  }catch(e){toast(e.message,'error');}
+}
+
+async function loadSessions(){
+  const el=document.getElementById('sessions-list');
+  el.innerHTML='<div class="spinner" style="margin-top:40px"></div>';
+  try{
+    const sessions=await api('GET','/api/sessions/my-sessions');
+    if(!sessions.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><h3>No past sessions</h3><p>Host a quiz to see history here.</p></div>';return;}
+    el.innerHTML=sessions.map(s=>`
+      <div class="session-row" onclick="navigate('analytics',{room_code:'${s.room_code}'})">
+        <div class="session-icon">📊</div>
+        <div class="session-info">
+          <div class="session-title">${esc(s.quiz_title)}</div>
+          <div class="session-meta">Room ${s.room_code} · ${fmtDate(s.ended_at)}</div>
+        </div>
+        <div class="session-stats">
+          <div class="session-stat"><div class="session-stat-val">${s.participant_count}</div><div class="session-stat-label">Players</div></div>
+          <div class="session-stat"><div class="session-stat-val">${s.question_count}</div><div class="session-stat-label">Questions</div></div>
+          <div class="session-stat"><div class="session-stat-val">${s.avg_accuracy}%</div><div class="session-stat-label">Accuracy</div></div>
+          <div class="session-stat"><div class="session-stat-val">${s.top_score.toLocaleString()}</div><div class="session-stat-label">Top Score</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm">View →</button>
+      </div>`).join('');
+  }catch(e){toast(e.message,'error');}
+}
+
+// ======== FOLDER MODAL ========
+function showNewFolderModal(){
+  showModal(`
+    <h3>New Folder</h3>
+    <div class="form-group"><label class="form-label">Name</label><input type="text" id="m-folder-name" placeholder="e.g. Science Class" autofocus/></div>
+    <div class="form-group"><label class="form-label">Color</label><input type="color" id="m-folder-color" value="#4f46e5" style="height:44px;cursor:pointer"/></div>
+    <div class="modal-actions"><button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button><button class="btn btn-primary btn-sm" onclick="createFolder()">Create Folder</button></div>`);
+}
+
+async function createFolder(){
+  const name=document.getElementById('m-folder-name')?.value.trim();
+  const color=document.getElementById('m-folder-color')?.value||'#4f46e5';
+  if(!name){toast('Enter a folder name','error');return;}
+  try{await api('POST','/api/quizzes/folders',{name,color});closeModal();toast('Folder created!','success');loadFolders();}
+  catch(e){toast(e.message,'error');}
+}
+
+function showDeleteFolderModal(folderId, folderName){
+  showModal(`
+    <h3>Delete Folder</h3>
+    <p style="margin-bottom:16px;color:var(--text2)">Delete <strong>${esc(folderName)}</strong>?</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-danger" onclick="deleteFolder(${folderId},true)">🗑 Delete folder and all its quizzes</button>
+      <button class="btn btn-secondary" onclick="deleteFolder(${folderId},false)">📂 Delete folder only (keep quizzes unfiled)</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+async function deleteFolder(folderId, deleteQuizzes){
+  try{
+    await api('DELETE',`/api/quizzes/folders/${folderId}?delete_quizzes=${deleteQuizzes}`);
+    closeModal();
+    toast(deleteQuizzes?'Folder and quizzes deleted!':'Folder deleted!','success');
+    S.activeFolderId=null;
+    loadFolders();
+    loadQuizzes();
+  }catch(e){toast(e.message,'error');}
+}
+
+// ======== EDITOR ========
+function initEditor(params){
+  S.questions=[];S.curQIdx=-1;S.quiz=null;S.curOpts=[];S.curImgUrl=null;
+  document.getElementById('editor-meta').classList.remove('hidden');
+  document.getElementById('editor-q-panel').classList.add('hidden');
+  if(params.mode==='new'){
+    document.getElementById('quiz-title').value='';
+    document.getElementById('quiz-desc').value='';
+    document.getElementById('quiz-color').value='#4f46e5';
+    document.getElementById('quiz-time').value='30';
+    document.getElementById('quiz-lb').value='true';
+    document.getElementById('quiz-rand').value='false';
+    document.getElementById('quiz-folder').value='';
+    loadFolders().then(renderFolderDropdown);
+    renderQList();
+  } else if(params.mode==='edit'){
+    loadFolders().then(()=>{renderFolderDropdown();loadQuizEdit(params.quizId);});
+  }
+}
+
+async function loadQuizEdit(id){
+  try{
+    const q=await api('GET',`/api/quizzes/${id}`);
+    S.quiz=q;
+    document.getElementById('quiz-title').value=q.title;
+    document.getElementById('quiz-desc').value=q.description||'';
+    document.getElementById('quiz-color').value=q.cover_color||'#4f46e5';
+    document.getElementById('quiz-time').value=q.time_limit_per_question||'';
+    document.getElementById('quiz-lb').value=q.show_leaderboard?'true':'false';
+    document.getElementById('quiz-rand').value=q.randomize_questions?'true':'false';
+    document.getElementById('quiz-folder').value=q.folder_id||'';
+    S.questions=q.questions.map(q=>({question_text:q.question_text,question_type:q.question_type,image_url:q.image_url||null,time_limit:q.time_limit,points:q.points,order:q.order,options:q.options.map(o=>({option_text:o.option_text,is_correct:o.is_correct,order:o.order}))}));
+    renderQList();
+    if(S.questions.length>0) selectQ(0);
+  }catch(e){toast(e.message,'error');}
+}
+
+function renderQList(){
+  const el=document.getElementById('q-list');
+  if(!S.questions.length){el.innerHTML='<div style="padding:14px;font-size:13px;color:var(--text-muted);text-align:center">No questions yet.<br>Click + Add above.</div>';return;}
+  el.innerHTML=S.questions.map((q,i)=>`
+    <div class="q-item ${i===S.curQIdx?'active':''}" onclick="selectQ(${i})">
+      <div class="q-num">${i+1}</div>
+      <div class="q-preview">${esc(q.question_text||'Untitled question')}</div>
+      ${q.image_url?'<span class="q-has-img">🖼</span>':''}
+    </div>`).join('');
+}
+
+function addQuestion(){
+  saveCurrentQ();
+  S.questions.push({question_text:'',question_type:'multiple_choice',image_url:null,time_limit:null,points:1000,order:S.questions.length,options:[{option_text:'',is_correct:false,order:0},{option_text:'',is_correct:false,order:1},{option_text:'',is_correct:false,order:2},{option_text:'',is_correct:false,order:3}]});
+  selectQ(S.questions.length-1);
+}
+
+function selectQ(idx){
+  saveCurrentQ();
+  S.curQIdx=idx;
+  const q=S.questions[idx];
+  document.getElementById('editor-meta').classList.add('hidden');
+  document.getElementById('editor-q-panel').classList.remove('hidden');
+  document.getElementById('editor-q-label').textContent=`Question ${idx+1}`;
+  document.getElementById('q-text').value=q.question_text;
+  document.getElementById('q-type').value=q.question_type;
+  document.getElementById('q-time').value=q.time_limit||'';
+  document.getElementById('q-points').value=q.points;
+  S.curOpts=JSON.parse(JSON.stringify(q.options));
+  S.curImgUrl=q.image_url||null;
+  renderOpts();
+  renderImgPreview();
+  renderQList();
+}
+
+function showQuizSettings(){
+  saveCurrentQ();S.curQIdx=-1;
+  document.getElementById('editor-meta').classList.remove('hidden');
+  document.getElementById('editor-q-panel').classList.add('hidden');
+  renderQList();
+  document.querySelector('.editor-main').scrollTop=0;
+}
+
+function renderOpts(){
+  const type=document.getElementById('q-type').value;
+  if(type==='true_false'){S.curOpts=[{option_text:'True',is_correct:false,order:0},{option_text:'False',is_correct:false,order:1}];}
+  else{while(S.curOpts.length<4)S.curOpts.push({option_text:'',is_correct:false,order:S.curOpts.length});S.curOpts=S.curOpts.slice(0,4);}
+  const letters=['A','B','C','D'];
+  document.getElementById('opts-grid').innerHTML=S.curOpts.map((o,i)=>`
+    <div class="opt-row ${o.is_correct?'correct':''}" id="or-${i}">
+      <div class="opt-check ${o.is_correct?'checked':''}" onclick="toggleOpt(${i})">${o.is_correct?'✓':''}</div>
+      <span style="font-size:13px;font-weight:700;color:var(--text-muted);min-width:18px">${letters[i]||''}</span>
+      <input type="text" value="${esc(o.option_text)}" placeholder="Option ${letters[i]||i+1}…" id="ot-${i}" ${type==='true_false'?'readonly':''}/>
+    </div>`).join('');
+}
+
+function toggleOpt(idx){
+  S.curOpts[idx].is_correct=!S.curOpts[idx].is_correct;
+  const row=document.getElementById('or-'+idx);const chk=row.querySelector('.opt-check');
+  row.classList.toggle('correct',S.curOpts[idx].is_correct);chk.classList.toggle('checked',S.curOpts[idx].is_correct);chk.textContent=S.curOpts[idx].is_correct?'✓':'';
+}
+
+// Image handling
+function renderImgPreview(){
+  const area=document.getElementById('img-drop-area');
+  const ph=document.getElementById('img-placeholder');
+  const prev=document.getElementById('img-preview');
+  const rmBtn=document.getElementById('img-remove-btn');
+  if(S.curImgUrl){
+    area.classList.add('has-image');ph.style.display='none';
+    prev.src=S.curImgUrl;prev.style.display='block';rmBtn.style.display='block';
+  } else {
+    area.classList.remove('has-image');ph.style.display='';
+    prev.src='';prev.style.display='none';rmBtn.style.display='none';
+  }
+}
+
+function handleImgFile(file){
+  if(!file) return;
+  if(file.size>3*1024*1024){toast('Image too large (max 3MB)','error');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{S.curImgUrl=e.target.result;renderImgPreview();};
+  reader.readAsDataURL(file);
+}
+
+function handleImgDrop(e){
+  e.preventDefault();
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/')) handleImgFile(file);
+}
+
+function removeImg(e){
+  e.stopPropagation();S.curImgUrl=null;renderImgPreview();
+  document.getElementById('img-file-input').value='';
+}
+
+function saveCurrentQ(){
+  if(S.curQIdx<0||S.curQIdx>=S.questions.length) return;
+  const q=S.questions[S.curQIdx];
+  q.question_text=document.getElementById('q-text')?.value||q.question_text;
+  q.question_type=document.getElementById('q-type')?.value||q.question_type;
+  q.time_limit=parseInt(document.getElementById('q-time')?.value)||null;
+  q.points=parseInt(document.getElementById('q-points')?.value)||1000;
+  q.image_url=S.curImgUrl;
+  q.options=S.curOpts.map((o,i)=>({option_text:document.getElementById('ot-'+i)?.value||o.option_text,is_correct:o.is_correct,order:i}));
+}
+
+function duplicateCurrentQ(){
+  if(S.curQIdx<0||S.curQIdx>=S.questions.length) return;
+  saveCurrentQ();
+  const orig=S.questions[S.curQIdx];
+  // Deep copy the question
+  const copy=JSON.parse(JSON.stringify(orig));
+  copy.order=S.questions.length;
+  copy.question_text=orig.question_text; // keep same text, user can edit
+  // Insert right after the current question
+  S.questions.splice(S.curQIdx+1,0,copy);
+  toast('Question duplicated','success');
+  selectQ(S.curQIdx+1); // jump to the new duplicate
+}
+
+function deleteCurrentQ(){
+  if(S.curQIdx<0) return;
+  S.questions.splice(S.curQIdx,1);
+  S.curQIdx=Math.min(S.curQIdx,S.questions.length-1);
+  if(S.questions.length===0){S.curQIdx=-1;S.curImgUrl=null;document.getElementById('editor-meta').classList.remove('hidden');document.getElementById('editor-q-panel').classList.add('hidden');}
+  else{S.curOpts=JSON.parse(JSON.stringify(S.questions[S.curQIdx].options));S.curImgUrl=S.questions[S.curQIdx].image_url||null;selectQ(S.curQIdx);}
+  renderQList();
+}
+
+async function saveQuiz(asDraft){
+  saveCurrentQ();
+  const title=document.getElementById('quiz-title').value.trim();
+  if(!title){toast('Enter a quiz title','error');return;}
+  if(!S.questions.length){toast('Add at least one question','error');return;}
+  const invalid=S.questions.find(q=>!q.question_text.trim()||!q.options.some(o=>o.is_correct));
+  if(invalid){toast('All questions need text and at least one correct answer','error');return;}
+  const folderId=document.getElementById('quiz-folder').value;
+  const body={
+    title,description:document.getElementById('quiz-desc').value,
+    is_draft:asDraft,cover_color:document.getElementById('quiz-color').value,
+    folder_id:folderId?parseInt(folderId):null,
+    time_limit_per_question:parseInt(document.getElementById('quiz-time').value)||null,
+    show_leaderboard:document.getElementById('quiz-lb').value==='true',
+    randomize_questions:document.getElementById('quiz-rand').value==='true',
+    pin_answer_reveal:false,
+    questions:S.questions.map((q,i)=>({...q,order:i}))
+  };
+  try{
+    document.getElementById('save-status').textContent='Saving…';
+    if(S.quiz) await api('PUT',`/api/quizzes/${S.quiz.id}`,body);
+    else{const c=await api('POST','/api/quizzes/',body);S.quiz=c;}
+    document.getElementById('save-status').textContent=asDraft?'✓ Draft saved':'✓ Published!';
+    toast(asDraft?'Draft saved!':'Published!','success');
+    if(!asDraft) setTimeout(()=>navigate('dashboard'),900);
+  }catch(e){document.getElementById('save-status').textContent='';toast(e.message,'error');}
+}
+
+// ======== HOST LOBBY ========
+async function initHostLobby(code){
+  document.getElementById('lobby-code').textContent=code;
+  document.getElementById('lobby-p-list').innerHTML='';
+  document.getElementById('lobby-count').textContent='0';
+  document.getElementById('lobby-count-badge').textContent='0';
+  document.getElementById('start-btn').disabled=true;
+  document.getElementById('lobby-url-text').textContent='loading…';
+  try{
+    const qr=await api('GET',`/api/sessions/${code}/qr`);
+    document.getElementById('qr-img').src='data:image/png;base64,'+qr.qr_base64;
+    document.getElementById('lobby-url-text').textContent=qr.join_url;
+  }catch(e){}
+  connectHostWS(code);
+}
+
+function connectHostWS(code){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  const ws=new WebSocket(`${proto}://${location.host}/ws/host/${code}`);
+  S.ws=ws;
+  ws.onmessage=e=>handleHostMsg(JSON.parse(e.data));
+  ws.onerror=()=>toast('Connection error','error');
+}
+
+function handleHostMsg(msg){
+  if(msg.type==='connected'){
+    msg.participants.forEach(p=>addPChip(p));updateLobbyCount(msg.participants.length);
+
+  } else if(msg.type==='participant_joined'){
+    addPChip(msg.participant);updateLobbyCount(document.querySelectorAll('#lobby-p-list .p-chip').length);
+    toast(`${msg.participant.nickname} joined!`,'success');
+  } else if(msg.type==='game_started'){
+    navigate('host-game');
+    S.hostAnswerCount=0;
+    S.hostTotalParticipants=0;
+    // Reset the q-display to the "ready" state
+    document.getElementById('q-display').innerHTML=`
+      <div class="pulse" style="text-align:center">
+        <div style="font-size:52px">🎮</div>
+        <h2 style="margin-top:14px;font-size:24px">Game started!</h2>
+        <p style="color:var(--text-muted);margin-top:8px">Click <strong>Next Question</strong> to begin</p>
+      </div>`;
+    document.getElementById('next-btn').disabled=false;
+    document.getElementById('next-btn').textContent='Next Question →';
+    document.getElementById('host-progress').textContent='';
+    document.getElementById('mini-lb').innerHTML='';
+    ['end-timer-btn','skip-btn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  } else if(msg.type==='question'){
+    renderHostQ(msg);
+  } else if(msg.type==='answer_update'){
+    S.hostAnswerCount=msg.answer_count;S.hostTotalParticipants=msg.total_participants;
+    document.getElementById('ans-count').textContent=msg.answer_count;
+    document.getElementById('ans-total-txt').textContent=`/ ${msg.total_participants} answered`;
+  } else if(msg.type==='answer_reveal'){
+    revealHostAnswers(msg);
+  } else if(msg.type==='game_over'){
+    S.analyticsRoom=S.hostRoomCode; // lock in current room before showing results
+    showGameOver(msg.leaderboard);
+  } else if(msg.type==='participant_left'){
+    S.hostTotalParticipants=Math.max(0,(S.hostTotalParticipants||1)-1);
+  }
+}
+
+function addPChip(p){
+  const el=document.getElementById('lobby-p-list');
+  const c=document.createElement('div');c.className='p-chip';c.id='pc-'+p.id;
+  c.innerHTML=`<div class="p-av">${p.nickname[0].toUpperCase()}</div><div class="p-name">${esc(p.nickname)}</div>`;
+  el.appendChild(c);
+}
+
+function updateLobbyCount(n){
+  document.getElementById('lobby-count').textContent=n;document.getElementById('lobby-count-badge').textContent=n;
+  document.getElementById('start-btn').disabled=n<1;
+}
+
+function startGame(){S.ws?.send(JSON.stringify({action:'start_game'}));}
+
+function hostNextQ(){
+  // Guard: if next-btn is already disabled (waiting for countdown/question), ignore
+  if(document.getElementById('next-btn').disabled) return;
+  document.getElementById('lb-overlay').classList.add('hidden');
+  ['end-timer-btn','skip-btn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('next-btn').disabled=true;
+  S.hostAnswerCount=0;
+  document.getElementById('ans-count').textContent='0';
+  document.getElementById('ans-total-txt').textContent='/ ? answered';
+  S.ws?.send(JSON.stringify({action:'next_question'}));
+}
+
+function endTimerEarly(){S.ws?.send(JSON.stringify({action:'end_timer'}));}
+function showAnswers(){S.ws?.send(JSON.stringify({action:'end_timer'}));}
+function skipQuestion(){S.ws?.send(JSON.stringify({action:'skip_question'}));}
+function endQuizEarly(){
+  if(!confirm('End the quiz now and show final results?')) return;
+  S.ws?.send(JSON.stringify({action:'end_quiz_early'}));
+}
+
+function renderHostQ(msg){
+  S.hostCurQuestion=msg;
+  clearInterval(S.hostTimerInt);
+
+  // Update progress immediately (before countdown)
+  document.getElementById('host-progress').textContent=`Q${msg.question_index+1} / ${msg.total_questions}`;
+  document.getElementById('ans-count').textContent='0';
+  document.getElementById('ans-total-txt').textContent=`/ ? answered`;
+  document.getElementById('mini-lb').innerHTML='';
+
+  // Show "loading" placeholder while countdown runs — next-btn stays DISABLED
+  document.getElementById('next-btn').disabled=true;
+  ['end-timer-btn','skip-btn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('q-display').innerHTML=`
+    <div style="text-align:center;color:var(--text-muted);font-size:16px;padding:40px">
+      <div style="font-size:48px;margin-bottom:12px">⏳</div>
+      <div style="font-weight:600">Question ${msg.question_index+1} of ${msg.total_questions}</div>
+    </div>`;
+
+  // Only show countdown on first question; skip for all others
+  if(msg.question_index === 0){
+    playCountdown(function(){ _doRenderHostQ(msg); });
+  } else {
+    _doRenderHostQ(msg);
+  }
+}
+
+function _doRenderHostQ(msg){
+  // Called after countdown finishes — now show the real question
+  clearInterval(S.hostTimerInt);
+  document.getElementById('next-btn').disabled=true;
+  ['end-timer-btn','skip-btn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  if(msg.time_limit) document.getElementById('end-timer-btn').classList.remove('hidden');
+  document.getElementById('skip-btn').classList.remove('hidden');
+
+  const colors=['opt-host-0','opt-host-1','opt-host-2','opt-host-3'];
+  const optsHtml=msg.options.map((o,i)=>`
+    <div class="opt-host ${colors[i%4]}" id="hopt-${o.id}">
+      <span>${esc(o.option_text)}</span>
+      <div class="opt-bar-track"><div class="opt-bar-fill" id="hbar-${o.id}" style="width:0%"></div></div>
+    </div>`).join('');
+
+  let timerHtml='';
+  if(msg.time_limit){
+    timerHtml=`<div class="timer-circle" id="tc">
+      <svg viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="32" fill="none" stroke="var(--bg2)" stroke-width="4"/>
+        <circle id="tc-ring" cx="36" cy="36" r="32" fill="none" stroke="var(--accent)" stroke-width="4"
+          stroke-dasharray="${(2*Math.PI*32).toFixed(2)}"
+          stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 36 36)"/>
+      </svg>
+      <span class="tc-num" id="tc-num">${msg.time_limit}</span>
+    </div>`;
+  }
+
+  const imgHtml = msg.image_url
+    ? `<img class="q-display-img" src="${esc(msg.image_url)}" alt="Question image"/>`
+    : '';
+
+  document.getElementById('q-display').innerHTML=`
+    ${timerHtml}
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">
+      Q${msg.question_index+1} of ${msg.total_questions} · ${msg.points} pts
+    </div>
+    <h2>${esc(msg.question_text)}</h2>
+    ${imgHtml}
+    <div class="opts-host-grid" style="margin-top:18px">${optsHtml}</div>`;
+
+  // Start question timer AFTER rendering
+  if(msg.time_limit) startHostTimer(msg.time_limit);
+}
+
+function startHostTimer(sec){
+  clearInterval(S.hostTimerInt);
+  let rem=sec;
+  const circ=2*Math.PI*32;
+  S.hostTimerInt=setInterval(()=>{
+    rem--;
+    if(rem<0){ clearInterval(S.hostTimerInt); return; }
+    const el=document.getElementById('tc-num');
+    const ring=document.getElementById('tc-ring');
+    if(el) el.textContent=rem;
+    if(ring){
+      // dashoffset: 0 = full circle, circ = empty
+      const offset=circ*(1-(rem/sec));
+      ring.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    }
+    if(rem===0) clearInterval(S.hostTimerInt);
+  },1000);
+}
+
+// Countdown 3-2-1 before question (host screen). Calls cb() when done.
+function playCountdown(cb){
+  const overlay=document.getElementById('countdown-overlay');
+  const num=document.getElementById('countdown-num');
+  overlay.classList.remove('hidden');
+  let c=3;
+  num.textContent=c;
+  const iv=setInterval(()=>{
+    c--;
+    if(c<=0){
+      clearInterval(iv);
+      overlay.classList.add('hidden');
+      if(typeof cb==='function') cb();
+      return;
+    }
+    num.textContent=c;
+    // Retrigger animation
+    num.style.animation='none';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      num.style.animation='cdPop .5s ease';
+    }));
+  },900);
+}
+
+// Inline countdown for participant screen (3→2→1 then callback)
+function playParticipantCountdown(cb){
+  // Show waiting screen with countdown
+  showPScreen('waiting');
+  const waitEl=document.getElementById('p-waiting');
+  let c=3;
+  function tick(){
+    waitEl.innerHTML=`<div style="text-align:center">
+      <div style="font-family:'Outfit',sans-serif;font-size:120px;font-weight:800;color:var(--accent);line-height:1;animation:cdPop .5s ease">${c}</div>
+      <div style="font-size:16px;color:var(--text-muted);margin-top:8px;font-weight:600">Get Ready!</div>
+    </div>`;
+    waitEl.classList.remove('hidden');
+    if(c<=0){cb();return;}
+    c--;
+    setTimeout(tick,800);
+  }
+  tick();
+}
+
+function revealHostAnswers(msg){
+  clearInterval(S.hostTimerInt);
+  // Hide countdown overlay if still showing (e.g. timer ended during countdown)
+  document.getElementById('countdown-overlay').classList.add('hidden');
+  document.getElementById('next-btn').disabled=false;
+  ['end-timer-btn','skip-btn'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+
+  const maxCnt=Math.max(...Object.values(msg.breakdown).map(Number),1);
+  if(S.hostCurQuestion){
+    S.hostCurQuestion.options.forEach(o=>{
+      const btn=document.getElementById('hopt-'+o.id);const bar=document.getElementById('hbar-'+o.id);if(!btn) return;
+      const isCorrect=msg.correct_option_ids.includes(o.id);
+      btn.classList.add(isCorrect?'revealed-correct':'revealed-wrong');
+      const cnt=parseInt(msg.breakdown[String(o.id)])||0;
+      if(bar) bar.style.width=(cnt/maxCnt*100)+'%';
+      if(!btn.querySelector('.vote-count')) btn.insertAdjacentHTML('beforeend',`<div class="vote-count" style="font-size:12px;font-weight:700;margin-top:4px">${cnt} vote${cnt!==1?'s':''}</div>`);
+    });
+  }
+  if(msg.leaderboard?.length){
+    const lb=document.getElementById('overlay-lb');
+    lb.innerHTML=msg.leaderboard.slice(0,8).map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.08}s"><div class="lb-rank">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</div><div class="lb-name">${esc(p.nickname)}</div><div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('');
+    document.getElementById('mini-lb').innerHTML=msg.leaderboard.slice(0,3).map(p=>`<div class="mini-lb-card"><div class="mini-lb-rank">#${p.rank}</div><div class="mini-lb-name">${esc(p.nickname)}</div><div class="mini-lb-score">${p.score.toLocaleString()}</div></div>`).join('');
+    document.getElementById('lb-overlay').classList.remove('hidden');
+  }
+}
+
+function showGameOver(leaderboard){
+  clearInterval(S.hostTimerInt);
+  // Build podium (top 3: 2nd, 1st, 3rd order visually)
+  const top3=[leaderboard[1],leaderboard[0],leaderboard[2]].filter(Boolean);
+  const medals=['🥈','🥇','🥉'];
+  document.getElementById('podium-wrap').innerHTML=top3.map((p,i)=>`
+    <div class="podium-col">
+      <div class="podium-avatar">${p.nickname[0].toUpperCase()}</div>
+      <div class="podium-name">${esc(p.nickname)}</div>
+      <div class="podium-score">${p.score.toLocaleString()}</div>
+      <div class="podium-bar">${medals[i]}</div>
+    </div>`).join('');
+  document.getElementById('gameover-lb').innerHTML=leaderboard.slice(0,10).map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.08}s"><div class="lb-rank">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</div><div class="lb-name">${esc(p.nickname)}</div><div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('');
+  document.getElementById('lb-overlay').classList.add('hidden');
+  document.getElementById('gameover-overlay').classList.remove('hidden');
+  launchConfetti();
+}
+
+// Confetti
+function launchConfetti(){
+  const colors=['#4f46e5','#7c3aed','#059669','#d97706','#dc2626','#0284c7','#fbbf24'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),(3+Math.random()*2)*1000);
+  }
+}
+
+function viewAnalytics(){
+  // Always use the room code from the just-finished session
+  const code=S.hostRoomCode;
+  if(!code){toast('No session to view','error');return;}
+  S.analyticsRoom=code;
+  navigate('analytics',{room_code:code});
+}
+
+// ======== JOIN ========
+function joinByCode(){
+  const code=document.getElementById('landing-code').value.trim().toUpperCase();
+  if(!code){toast('Enter a room code','error');return;}
+  initJoin(code);navigate('join');
+}
+
+let joinCode='';
+async function initJoin(code){
+  joinCode=code;
+  document.getElementById('join-quiz-name').textContent='Checking room…';
+  document.getElementById('join-form').classList.remove('hidden');
+  document.getElementById('join-waiting').classList.add('hidden');
+  try{
+    const info=await api('GET',`/api/join/${code}`);
+    document.getElementById('join-quiz-name').textContent=info.quiz_title;
+    if(info.status==='active'){document.getElementById('join-quiz-name').textContent='⚠ Game already in progress';document.getElementById('join-form').classList.add('hidden');}
+  }catch(e){document.getElementById('join-quiz-name').textContent='❌ Room not found';document.getElementById('join-form').classList.add('hidden');toast(e.message,'error');}
+}
+
+async function doJoin(){
+  const nick=document.getElementById('join-nick').value.trim();
+  if(!nick){toast('Enter a nickname','error');return;}
+  try{
+    const d=await api('POST',`/api/join/${joinCode}`,{nickname:nick});
+    S.pId=d.participant_id;S.pScore=0;
+    document.getElementById('join-form').classList.add('hidden');document.getElementById('join-waiting').classList.remove('hidden');
+    document.getElementById('w-nick').textContent=nick;
+    connectParticipantWS(joinCode,d.participant_id);
+  }catch(e){toast(e.message,'error');}
+}
+
+// ======== PARTICIPANT GAME ========
+let pTimerInt=null;
+
+function connectParticipantWS(code,pid){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  const ws=new WebSocket(`${proto}://${location.host}/ws/participant/${code}/${pid}`);
+  S.ws=ws;
+  ws.onmessage=e=>handlePMsg(JSON.parse(e.data));
+  ws.onerror=()=>toast('Connection lost','error');
+}
+
+function handlePMsg(msg){
+  if(msg.type==='game_started'){navigate('participant-game');showPScreen('waiting');}
+  else if(msg.type==='prepare_next'){
+    // Host clicked Next — immediately clear any stuck leaderboard/answer screen
+    clearInterval(pTimerInt);
+    S.pSelected=null;
+    showPScreen('waiting');
+    document.getElementById('p-waiting').innerHTML=`
+      <div class="dot-pulse" style="justify-content:center"><span></span><span></span><span></span></div>
+      <p style="margin-top:14px;font-size:15px;color:var(--text2);font-weight:600">Loading next question…</p>`;
+    document.getElementById('p-waiting').classList.remove('hidden');
+    document.getElementById('p-timer-fill').style.width='100%';
+  }
+  else if(msg.type==='question'){renderPQuestion(msg);}
+  else if(msg.type==='answer_received'){
+    S.pScore=msg.total_score;
+    document.getElementById('p-score-chip').textContent=msg.total_score.toLocaleString()+' pts';
+    document.getElementById('p-pts-earned').textContent=msg.is_correct?'+'+msg.points_earned.toLocaleString():'0 pts';
+    document.getElementById('p-ans-icon').textContent=msg.is_correct?'✅':'❌';
+    document.getElementById('p-ans-msg').textContent=msg.is_correct?'Correct!':'Wrong answer!';
+    document.getElementById('p-total-score').textContent=msg.total_score.toLocaleString();
+    if(msg.is_correct&&msg.points_earned>0) showScorePop('+'+msg.points_earned.toLocaleString());
+    showPScreen('answered');
+  } else if(msg.type==='answer_reveal'){revealPAnswers(msg);}
+  else if(msg.type==='game_over'){showPGameOver(msg.leaderboard);}
+  else if(msg.type==='error'&&msg.msg!=='Already answered'){
+    S.pSelected=null;
+    document.querySelectorAll('.p-opt').forEach(b=>{b.disabled=false;b.style.opacity='1';});
+    toast('Could not submit: '+msg.msg,'error');
+  }
+  else if(msg.type==='kicked'){toast('You were removed','error');navigate('landing');}
+}
+
+function showPScreen(name){
+  ['waiting','question','answered','gameover'].forEach(n=>{
+    const el=document.getElementById('p-'+n);
+    if(n==='question'){el.style.display=n===name?'flex':'none';el.classList.toggle('hidden',n!==name);}
+    else el.classList.toggle('hidden',n!==name);
+  });
+}
+
+function renderPQuestion(msg){
+  S.pSelected=null;clearInterval(pTimerInt);
+  // Show countdown then question
+  playParticipantCountdown(()=>{
+    showPScreen('question');
+    document.getElementById('p-q-counter').textContent=`Question ${msg.question_index+1} of ${msg.total_questions}`;
+  document.getElementById('p-q-text').textContent=msg.question_text;
+  const imgEl=document.getElementById('p-q-img');
+  if(msg.image_url){imgEl.src=msg.image_url;imgEl.classList.remove('hidden');}else{imgEl.src='';imgEl.classList.add('hidden');}
+  const colors=['p-opt-0','p-opt-1','p-opt-2','p-opt-3'];
+  document.getElementById('p-opts').innerHTML=msg.options.map((o,i)=>`<button class="p-opt ${colors[i%4]}" id="popt-${o.id}" onclick="submitPAnswer(${o.id})">${esc(o.option_text)}</button>`).join('');
+  S.pQStartTime=Date.now();
+  // Timer bar
+  const fill=document.getElementById('p-timer-fill');fill.style.transition='none';fill.style.width='100%';
+  if(msg.time_limit){
+    const total=msg.time_limit*1000;
+    clearInterval(pTimerInt);
+    pTimerInt=setInterval(()=>{
+      if(S.pSelected!==null) return; // pause when answered
+      const elapsed=Date.now()-S.pQStartTime;
+      const pct=Math.max(0,100-elapsed/total*100);
+      fill.style.width=pct+'%';
+      if(pct<=0) clearInterval(pTimerInt);
+    },50);
+  } else {fill.style.width='0%';}
+  }); // end playParticipantCountdown callback
+}
+
+function submitPAnswer(optId){
+  if(S.pSelected!==null) return;
+  S.pSelected=optId;clearInterval(pTimerInt);
+  const responseMs=Date.now()-(S.pQStartTime||Date.now());
+  document.querySelectorAll('.p-opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.p-opt').forEach(b=>{if(b.id!=='popt-'+optId) b.style.opacity='0.4';});
+  S.ws?.send(JSON.stringify({action:'submit_answer',option_id:optId,response_time_ms:responseMs}));
+}
+
+function revealPAnswers(msg){
+  document.querySelectorAll('.p-opt').forEach(b=>{
+    b.style.opacity='1';
+    const id=parseInt(b.id.replace('popt-',''));
+    if(msg.correct_option_ids.includes(id)) b.classList.add('ans-show-correct');
+  });
+  if(S.pSelected!==null){
+    const selBtn=document.getElementById('popt-'+S.pSelected);
+    if(selBtn){
+      selBtn.classList.remove('ans-show-correct');
+      selBtn.classList.add(msg.correct_option_ids.includes(S.pSelected)?'ans-correct':'ans-wrong');
+    }
+  }
+  if(msg.leaderboard?.length) setTimeout(()=>showPLeaderboard(msg.leaderboard),1800);
+}
+
+function showPLeaderboard(lb){
+  showPScreen('waiting');
+  document.getElementById('p-waiting').innerHTML=`
+    <div style="width:100%;max-width:400px">
+      <h3 style="margin-bottom:12px;text-align:center">🏆 Leaderboard</h3>
+      ${lb.slice(0,5).map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.08}s"><div class="lb-rank">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</div><div class="lb-name">${esc(p.nickname)}</div><div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('')}
+      <p style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:12px" class="pulse">Next question coming up…</p>
+    </div>`;
+  document.getElementById('p-waiting').classList.remove('hidden');
+}
+
+function showScorePop(txt){
+  const el=document.createElement('div');el.className='score-pop';el.textContent=txt;document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1400);
+}
+
+function showPGameOver(lb){
+  clearInterval(pTimerInt);showPScreen('gameover');
+  document.getElementById('p-final-lb').innerHTML=lb.slice(0,5).map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.08}s"><div class="lb-rank">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</div><div class="lb-name">${esc(p.nickname)}</div><div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('');
+}
+
+// ======== ANALYTICS ========
+let analyticsData=null;
+
+async function loadAnalytics(code){
+  S.analyticsRoom=code;
+  try{
+    const d=await api('GET',`/api/sessions/${code}/analytics`);
+    analyticsData=d;S.analyticsQuizId=d.quiz_id;
+    document.getElementById('a-title').textContent=d.quiz_title;
+    document.getElementById('a-sub').textContent=`Room ${code} · ${d.total_participants} participants · ${fmtDate(d.ended_at)}`;
+    document.getElementById('rehost-btn').style.display=d.quiz_id?'':'none';
+
+    const totalAns=d.leaderboard.reduce((s,p)=>s+p.answered,0);
+    const totalCorr=d.leaderboard.reduce((s,p)=>s+p.correct,0);
+    const avgAcc=totalAns?Math.round(totalCorr/totalAns*100):0;
+    document.getElementById('a-stat-row').innerHTML=`
+      <div class="stat-box"><div class="stat-val">${d.total_participants}</div><div class="stat-lbl">Participants</div></div>
+      <div class="stat-box"><div class="stat-val">${d.total_questions}</div><div class="stat-lbl">Questions</div></div>
+      <div class="stat-box"><div class="stat-val">${(d.leaderboard[0]?.score||0).toLocaleString()}</div><div class="stat-lbl">Top Score</div></div>
+      <div class="stat-box"><div class="stat-val">${avgAcc}%</div><div class="stat-lbl">Avg Accuracy</div></div>`;
+
+    document.getElementById('a-lb').innerHTML=`
+      <table class="lb-table"><thead><tr><th>Rank</th><th>Nickname</th><th>Score</th><th>Answered</th><th>Correct</th><th>Accuracy</th><th>Avg Time</th></tr></thead>
+      <tbody>${d.leaderboard.map(p=>`<tr>
+        <td>${['🥇','🥈','🥉'][p.rank-1]||'#'+p.rank}</td>
+        <td>${esc(p.nickname)}</td>
+        <td style="font-weight:700;color:var(--accent)">${p.score.toLocaleString()}</td>
+        <td>${p.answered} / ${p.total_questions}</td>
+        <td>${p.correct}</td>
+        <td><span class="acc-badge ${p.accuracy_pct>=70?'acc-high':p.accuracy_pct>=40?'acc-med':'acc-low'}">${p.accuracy_pct}%</span></td>
+        <td>${(p.avg_response_ms/1000).toFixed(1)}s</td>
+      </tr>`).join('')}</tbody></table>`;
+
+    document.getElementById('a-questions').innerHTML=d.question_stats.map((q,i)=>{
+      const maxCnt=Math.max(...q.options.map(o=>o.count),1);
+      return `<div class="q-stat-card">
+        <div class="q-stat-hd">
+          <div class="q-stat-text">Q${i+1}: ${esc(q.question)}</div>
+          <span class="acc-badge ${q.accuracy_pct>=70?'acc-high':q.accuracy_pct>=40?'acc-med':'acc-low'}">${q.accuracy_pct}% correct</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${q.total_answers} answers · avg ${(q.avg_response_ms/1000).toFixed(1)}s</div>
+        <div class="opt-bars">${q.options.map(o=>`
+          <div class="opt-bar-row">
+            <div class="opt-bar-label" title="${esc(o.option)}">${esc(o.option)}</div>
+            <div class="opt-bar-track"><div class="opt-bar-fill ${o.is_correct?'opt-bar-correct':'opt-bar-wrong'}" style="width:${(o.count/maxCnt*100).toFixed(1)}%">${o.count>0?o.count:''}</div></div>
+            ${o.is_correct?'<span style="color:var(--green);font-size:12px;font-weight:700;flex-shrink:0">✓</span>':'<span style="width:16px"></span>'}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){toast(e.message,'error');}
+}
+
+async function downloadAnalytics(){
+  if(!S.analyticsRoom) return;
+  try{
+    const r=await fetch(`/api/sessions/${S.analyticsRoom}/download`,{headers:{'Authorization':'Bearer '+S.token}});
+    if(!r.ok) throw new Error('Download failed');
+    const blob=await r.blob();const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=`quiz_${S.analyticsRoom}_analytics.xlsx`;a.click();
+    toast('Download started!','success');
+  }catch(e){toast(e.message,'error');}
+}
+
+async function rehostQuiz(){
+  if(!S.analyticsQuizId){toast('Quiz not found','error');return;}
+  // Clear old analytics state so viewAnalytics() picks up the new session after the game
+  S.analyticsRoom=null;
+  try{await hostQuiz(S.analyticsQuizId);}catch(e){toast(e.message,'error');}
+}
+
+// ======== UTILS ========
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(d){if(!d) return '—';try{return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch{return d;}}
+
+// ======== INIT ========
+checkUrlRoute();
+</script>
+</body>
+</html>
